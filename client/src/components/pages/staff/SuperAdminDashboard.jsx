@@ -134,18 +134,13 @@ function AgentsPanel() {
 }
 
 function PricesPanel() {
-<<<<<<< HEAD
   const API_BASE = import.meta.env.VITE_API_BASE || 'https://careal-backend.onrender.com/api';
-=======
-  const API_BASE = import.meta.env.VITE_API_BASE || "https://careal-backend.onrender.com/api";
->>>>>>> 80deeda01800dc177100ef3885968af9223843f8
   const [prices,setPrices]=useState(null);
-  const [loadErr,setLoadErr]=useState('');
   const [vals,setVals]=useState({});
   const [saving,setSaving]=useState({});
   const [errs,setErrs]=useState({});
   const [oks,setOks]=useState({});
-  useEffect(()=>{fetch(API_BASE+'/prices').then(r=>{if(r.ok===false||(r.headers&&!(r.headers.get('content-type')||'').includes('json')))throw new Error('bad response');return r.json();}).then(d=>{setPrices(d);setVals({licence:d.licence?.price,road_worthiness:d.road_worthiness?.price,insurance:d.insurance?.price});}).catch(()=>setLoadErr('Could not load prices. Please check the connection and try again.'));},[]);
+  useEffect(()=>{fetch(API_BASE+'/prices').then(r=>r.json()).then(d=>{setPrices(d);setVals({licence:d.licence?.price,road_worthiness:d.road_worthiness?.price,insurance:d.insurance?.price});}).catch(()=>{});},[]);
   const save=async key=>{
     const ve=validatePrice(vals[key]);if(ve){setErrs(p=>({...p,[key]:ve}));return;}
     setErrs(p=>({...p,[key]:''}));setSaving(p=>({...p,[key]:true}));
@@ -156,7 +151,7 @@ function PricesPanel() {
   };
   const KEYS=[['licence','Vehicle Licence'],['road_worthiness','Road Worthiness'],['insurance','Motor Insurance']];
   return (<div><h2 style={{fontWeight:800,fontSize:'18px',color:'#1E1040',marginBottom:16}}>Service Prices</h2>
-    {!prices?<p style={{color:loadErr?'#B91C1C':'#9CA3AF'}}>{loadErr||'Loading...'}</p>:(<div style={{display:'flex',flexDirection:'column',gap:14}}>
+    {!prices?<p style={{color:'#9CA3AF'}}>Loading?</p>:(<div style={{display:'flex',flexDirection:'column',gap:14}}>
       {KEYS.map(([key,label])=>(<div key={key} style={{background:'#fff',border:'1.5px solid #EDE9FE',borderRadius:'16px',padding:'20px'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><span style={{fontWeight:600,color:'#1E1040'}}>{label}</span><span style={{color:'#7C3AED',fontWeight:700,fontSize:'18px'}}>&#8358;{prices[key]?.price?.toLocaleString()}</span></div>
         <div style={{display:'flex',gap:8,alignItems:'flex-start',flexWrap:'wrap'}}>

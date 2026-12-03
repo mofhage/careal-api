@@ -25,11 +25,6 @@ function Login() {
         { withCredentials: true }
       );
 
-      if (!res.data || typeof res.data.token !== "string") {
-        setError("Cannot reach the CAREAL server. Please try again shortly.");
-        return;
-      }
-
       // Save token — same key used across Dashboard, Services, AddVehicle
       localStorage.setItem("careal_token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
