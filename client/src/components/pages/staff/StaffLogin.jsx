@@ -18,6 +18,8 @@ export default function StaffLogin() {
     setFe({});setLoading(true);
     try{
       const res=await fetch(API_BASE+"/agents/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+      const ct=res.headers&&res.headers.get?(res.headers.get("content-type")||""):"application/json";
+      if(!ct.includes("json")){setError("Cannot reach the CAREAL server. Please try again shortly.");return;}
       const data=await res.json().catch(()=>({}));
       if(res.status===200){
         const role=data.staff?.role;

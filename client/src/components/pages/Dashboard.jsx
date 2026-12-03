@@ -278,9 +278,9 @@ export default function Dashboard() {
   ).length;
 
   const deliveredCount = payments.filter(p =>
-    ["Delivered","Done"].includes(p.license_status) ||
-    ["Delivered","Done"].includes(p.roadworthiness_status) ||
-    ["Delivered","Done"].includes(p.insurance_status)
+    ["Delivered","Done","Completed"].includes(p.license_status) ||
+    ["Delivered","Done","Completed"].includes(p.roadworthiness_status) ||
+    ["Delivered","Done","Completed"].includes(p.insurance_status)
   ).length;
 
   const totalSpent = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
