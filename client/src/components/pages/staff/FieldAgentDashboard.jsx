@@ -20,6 +20,7 @@ function FAContent() {
   const [statusErr, setStatusErr] = useState({});
   const [updating, setUpdating] = useState({});
   const [selectedStatus, setSelectedStatus] = useState({});
+  const [selectedNote, setSelectedNote] = useState({});
   const logout=()=>{localStorage.removeItem('staff_token');navigate('/staff/login');};
   const loadPending=()=>{staffAxios.get('/orders/pending').then(r=>{const d=r.data;setPending(Array.isArray(d)?d:d.orders||[]);setPendingErr('');}).catch(()=>setPendingErr('Could not load pending orders.'));};
   const loadMine=()=>{staffAxios.get('/orders/mine').then(r=>{const d=r.data;setMyOrders(Array.isArray(d)?d:d.orders||[]);setMyErr('');}).catch(()=>setMyErr('Could not load your orders.'));};
@@ -52,7 +53,7 @@ function FAContent() {
     const status=selectedStatus[id];
     if(!status)return;
     setUpdating(p=>({...p,[id]:true}));setStatusErr(p=>({...p,[id]:''}));
-    try{await staffAxios.patch('/orders/'+id+'/status',{status});loadMine();}
+    try{await staffAxios.patch('/orders/'+id+'/status',{status,note:selectedNote[id]||undefined});loadMine();}
     catch{setStatusErr(p=>({...p,[id]:'Status update failed.'}));}
     finally{setUpdating(p=>({...p,[id]:false}));}
   };
@@ -119,14 +120,17 @@ function FAContent() {
                 <div style={{fontSize:'12px',color:'#7C7CA0',marginTop:2}}>Status: <span style={{background:'#EDE9FE',color:'#7C3AED',padding:'2px 8px',borderRadius:'100px',fontSize:'11px',fontWeight:600}}>{o.status}</span></div>
               </div>
               {statusErr[o.id]&&<div style={{background:'#FEF2F2',color:'#B91C1C',borderRadius:'8px',padding:'8px',fontSize:'12px',marginBottom:8}}>{statusErr[o.id]}</div>}
-              <div style={{display:'flex',gap:8}}>
-                <select value={selectedStatus[o.id]||''} onChange={e=>setSelectedStatus(p=>({...p,[o.id]:e.target.value}))} style={{flex:1,padding:'10px 12px',border:'1.5px solid #EDE9FE',borderRadius:'10px',fontSize:'13px',background:'#fff',minHeight:'44px'}}>
-                  <option value='' disabled>Update status…</option>
-                  {['in_progress','ready_for_delivery','ready_for_pickup','delivered','collected'].map(s=><option key={s} value={s}>{s}</option>)}
-                </select>
-                <button onClick={()=>updateStatus(o.id)} disabled={!selectedStatus[o.id]||updating[o.id]} style={{...BTN,width:'auto',padding:'0 18px',opacity:!selectedStatus[o.id]?0.5:1}}>
-                  {updating[o.id]?'…':'Update'}
-                </button>
+              <div style={{display:'flex',flexDirection:'column',gap:6}}>
+                <div style={{display:'flex',gap:8}}>
+                  <select value={selectedStatus[o.id]||''} onChange={e=>setSelectedStatus(p=>({...p,[o.id]:e.target.value}))} style={{flex:1,padding:'10px 12px',border:'1.5px solid #EDE9FE',borderRadius:'10px',fontSize:'13px',background:'#fff',minHeight:'44px'}}>
+                    <option value='' disabled>Update status…</option>
+                    {['in_progress','ready_for_delivery','ready_for_pickup','delivered','collected'].map(s=><option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <button onClick={()=>updateStatus(o.id)} disabled={!selectedStatus[o.id]||updating[o.id]} style={{...BTN,width:'auto',padding:'0 18px',opacity:!selectedStatus[o.id]?0.5:1}}>
+                    {updating[o.id]?'…':'Update'}
+                  </button>
+                </div>
+                <textarea value={selectedNote[o.id]||''} onChange={e=>setSelectedNote(p=>({...p,[o.id]:e.target.value}))} placeholder='Note (optional)…' rows={2} style={{width:'100%',padding:'8px 12px',border:'1.5px solid #EDE9FE',borderRadius:'10px',resize:'none',fontSize:'13px',fontFamily:'inherit',boxSizing:'border-box'}}/>
               </div>
             </div>
           ))}

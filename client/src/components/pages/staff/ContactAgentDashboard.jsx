@@ -84,22 +84,24 @@ function OrdersPanel() {
   const [agents,setAgents]=useState([]);
   const [loading,setLoading]=useState(true);
   const [err,setErr]=useState('');
-  // Status filter — default empty (all statuses) so contact agents can
-  // see orders at every stage, not just "assigned" ones.
-  const [statusFilter,setStatusFilter]=useState('');
 
   const load=()=>{
     setLoading(true);
-    const p=new URLSearchParams();
-    if(statusFilter) p.set('status',statusFilter);
-    staffAxios.get('/orders?'+p.toString()).then(r=>{
-      const d=r.data;
-      setOrders(Array.isArray(d)?d:d.orders||[]);
+    Promise.all([
+      staffAxios.get('/orders/pending'),
+      staffAxios.get('/orders/mine')
+    ]).then(([pendingRes,mineRes])=>{
+      const pending=Array.isArray(pendingRes.data)?pendingRes.data:pendingRes.data.orders||[];
+      const mine=Array.isArray(mineRes.data)?mineRes.data:mineRes.data.orders||[];
+      // Merge and deduplicate by id
+      const seen=new Set();
+      const all=[...pending,...mine].filter(o=>{if(seen.has(o.id))return false;seen.add(o.id);return true;});
+      setOrders(all);
       setLoading(false);
     }).catch(()=>{setErr('Could not load orders.');setLoading(false);});
   };
 
-  useEffect(()=>{load();},[statusFilter]);
+  useEffect(()=>{load();},[]);
   useEffect(()=>{staffAxios.get('/agents').then(r=>setAgents(Array.isArray(r.data)?r.data:r.data.agents||[])).catch(()=>{});},[]);
 
   const assign=async(id,aid)=>{if(!aid)return;try{await staffAxios.post('/orders/'+id+'/assign',{agent_id:aid});load();}catch{setErr('Assignment failed.');}}
@@ -109,14 +111,7 @@ function OrdersPanel() {
     <div>
       <h2 style={{fontWeight:800,fontSize:'18px',color:'#1E1040',marginBottom:16}}>Order Management</h2>
 
-      {/* Status filter */}
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
-        <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} style={{padding:'8px 12px',border:'1.5px solid #EDE9FE',borderRadius:'10px',fontSize:'13px',background:'#fff',cursor:'pointer'}}>
-          <option value=''>All Statuses</option>
-          {['paid','assigned','in_progress','ready_for_delivery','ready_for_pickup','delivered','collected'].map(s=>(
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
         <button onClick={load} style={{padding:'8px 16px',background:'#7C3AED',color:'#fff',border:'none',borderRadius:'10px',fontSize:'13px',fontWeight:600,cursor:'pointer'}}>Refresh</button>
       </div>
 

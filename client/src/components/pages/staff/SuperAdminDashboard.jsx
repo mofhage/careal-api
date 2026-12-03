@@ -134,7 +134,7 @@ function AgentsPanel() {
 }
 
 function PricesPanel() {
-  const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+  const API_BASE = import.meta.env.VITE_API_BASE || 'https://careal-backend.onrender.com/api';
   const [prices,setPrices]=useState(null);
   const [vals,setVals]=useState({});
   const [saving,setSaving]=useState({});
